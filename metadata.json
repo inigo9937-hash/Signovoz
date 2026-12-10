@@ -1,0 +1,6 @@
+{
+  "name": "SignoVoz",
+  "description": "Guía rigurosa sobre traductores e intérpretes de lengua de signos, avatar mediador 3D para LSE e inglés y puente de traducción de voz en vivo.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
