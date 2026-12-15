@@ -1,218 +1,117 @@
-# SignoVoz
+# JuegoLimpio — Canal seguro y protección integral en el deporte base
 
-**Traductor de Lenguaje de signos bidireccional — fase experimental**
-
-SignoVoz es una aplicación web de mediación en lengua de signos que combina un avatar 3D con pictogramas, traducción de voz en tiempo real y reconocimiento de signos por cámara. Soporta **LSE** (Lengua de Signos Española), **BSL** (British Sign Language) y **ASL** (American Sign Language), con interfaz en español.
-
-> ⚠️ **Proyecto experimental.** Las traducciones generadas por IA son asistenciales y no sustituyen a un intérprete titulado. Para atención profesional puedes enlazar con [SVIsual](https://www.svisual.org/) (interpretración gratuita 24h).
+**JuegoLimpio** es una aplicación web progresiva (**PWA**) full-stack diseñada para clubes deportivos, escuelas y federaciones de deporte base. Centraliza protocolos de actuación en tiempo real, un canal seguro de reporte confidencial y herramientas de prevención y cumplimiento frente al **racismo, machismo, consumo de drogas, robos y violencia**.
 
 ---
 
-## Características
+## Funcionalidades principales
 
-- **Avatar 3D mediador** — Lanza mensajes escritos o dictados y visualízalos como secuencia de glosas sobre un avatar 3D (Three.js), con expresión facial no manual, deletreo dactilológico (`FINGERSPELL`) y tira de pictogramas de apoyo.
-- **Reconocimiento de signos por cámara** — Captura una imagen desde la webcam y el modelo analiza la postura de las manos para proponer el signo detectado y su traducción hablada, indicando el nivel de confianza.
-- **Traducción de voz en vivo** — Sesión bidireccional por WebSocket con la Gemini Live API: habla en un idioma y recibe el audio traducido en tiempo real, con transcripciones de entrada y salida.
-- **Voz sintética del mediador** — Síntesis de voz (TTS) con voces preestablecidas para leer en voz alta el texto traducido.
-- **Barra de recursos** — Enlaces a recursos y asociaciones del sector (SVIsual, DILSE, etc.).
-- **Guía rápida y FAQ** — Secciones de ayuda para empezar a usar la plataforma.
+### Actuación y reporte
+- **Modo Encuentro / Patio**: guía paso a paso (antes, durante y después del evento) adaptada a deporte federado base y deporte escolar.
+- **Guía para el público**: pautas claras para aficionados y espectadores sobre cómo ayudar sin confrontar ni grabar a menores.
+- **Canal de reporte adaptado por rol**:
+  - **Flujo Joven / Deportista**: lenguaje cercano acompañado por *L.King*, con opción de aviso rápido o reporte confidencial.
+  - **Flujo Adulto (Técnico, Familia, Docente)**: formulario guiado en 6 pasos con sello opcional de geolocalización y marca temporal.
+  - **Flujo Arbitral**: protección de identidad frente al club implicado y solicitud confidencial de no designación.
+- **Seguimiento por código**: consulta pública del estado (`activo` / `cerrado`) y resolución mediante código único (`INC-YYYYMMDD-XX`) sin exponer datos privados ni identidad de testigos.
 
-## Arquitectura
+### Gestión del club y prevención
+- **Panel Mi Club (Delegado/a de Protección LOPIVI)**: listado y filtrado de expedientes, notas de resolución, cierre/reapertura de casos y personalización de datos y contactos del club.
+- **Declaración privada de testigos**: enlaces únicos e intransferibles para recabar testimonios de forma confidencial.
+- **Termómetro de Inclusión y Certificado**: autodiagnóstico del club con cálculo de madurez inclusiva y **Certificado de Diligencia Debida** listo para imprimir o guardar en PDF.
+- **Cápsula formativa y Pacto de Convivencia de Grada**: dinámica semanal de vestuario y firma digital persistente para familias y deportistas.
+- **Observatorio comunitario**: estadísticas agregadas y anónimas por zona y categoría.
+- **Apoyo a víctimas y marco legal**: primeros auxilios emocionales, teléfonos de emergencia (`112`, `016`, `021`), directorio territorial y referencia normativa (LOPIVI, Ley 19/2007, Ley 39/2022, RGPD/LOPDGDD).
 
+### Compartir, QR e instalación móvil (PWA / APK)
+- **Generador de cartelería QR**: códigos QR descargables en PNG e imprimibles para vestuarios, gradas y pactos de convivencia.
+- **PWA instalable**: manifiesto web, iconos adaptativos y caché sin conexión (`vite-plugin-pwa`) para instalar directamente desde Chrome en Android o Safari en iOS.
+
+---
+
+## Stack tecnológico
+
+- **Frontend**: React 19, React Router DOM, Vite, Tailwind CSS v4, Lucide Icons, `qrcode`.
+- **PWA**: `vite-plugin-pwa` (Workbox + Web App Manifest).
+- **Backend**: Node.js + Express (`server.ts` ejecutado con `tsx` en desarrollo o `node` en producción).
+- **Persistencia**: almacenamiento atómico en JSON (`data/juegolimpio.json`).
+
+---
+
+## Instalación y ejecución en local
+
+### Requisitos
+- **Node.js 22+** (necesario para ejecutar `server.ts` directamente en producción con `node server.ts`).
+
+### Pasos
+
+```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Arrancar en modo desarrollo (Express + Vite en http://localhost:3000)
+npm run dev
 ```
-┌────────────────────────────┐        ┌──────────────────────────────┐
-│  Frontend (React 19)       │  REST  │  Servidor (Express + ws)     │
-│  · Avatar 3D (Three.js)    │ ─────► │  · /api/mediator/to-signs    │
-│  · Estudio de traducción   │  WS    │  · /api/mediator/recognize-  │
-│  · Pictogramas y FAQ       │ ─────► │    sign                      │
-│  · Tailwind CSS 4          │        │  · /api/mediator/tts         │
-└────────────────────────────┘        │  · /api/live-translate (WS)  │
-                                      └──────────────┬───────────────┘
-                                                     │
-                                                     ▼
-                                            Google Gemini API
-                                     (generación de glosas, visión,
-                                      TTS y traducción en vivo)
-```
 
-- **Frontend:** React 19 + Vite 8 + Tailwind CSS 4 + TypeScript, iconos con `lucide-react` y animaciones con `motion`.
-- **Backend:** `server.ts` (Express + `ws`), que en desarrollo sirve la app mediante middleware de Vite y en producción sirve el build estático de `dist/`.
-- **IA:** cliente `@google/genai` para generación de glosas, análisis de imágenes, síntesis de voz y sesión en vivo.
+### Scripts disponibles
+
+| Comando | Descripción |
+| :--- | :--- |
+| `npm run dev` | Inicia el servidor Express + middleware de Vite en el puerto `3000` |
+| `npm run build` | Compila la aplicación y genera el Service Worker PWA en `dist/` |
+| `npm start` | Sirve la aplicación compilada y la API en producción (`node server.ts`) |
+| `npm run lint` | Comprueba los tipos de TypeScript (`tsc --noEmit`) |
+
+---
+
+## Despliegue en producción (Render / Cloud Run / VPS)
+
+Al incluir tanto la interfaz web como los endpoints `/api/*`, debe desplegarse como **Web Service** (no como *Static Site*):
+
+- **Build Command**: `npm install && npm run build`
+- **Start Command**: `NODE_ENV=production npm start`
+- **Health Check Path**: `/api/health`
+
+### Variables de entorno
+- `PORT`: puerto HTTP de escucha (por defecto `3000`).
+- `NODE_ENV`: establecer en `production` al servir desde `dist/`.
+
+> **Nota sobre persistencia**: los datos se guardan en `data/juegolimpio.json`. En alojamientos con sistema de archivos efímero, monta un disco persistente en `/data` si deseas conservar expedientes entre reinicios.
+
+---
 
 ## Estructura del proyecto
 
-```
-Signovoz/
-├── server.ts               # Servidor Express + WebSocket + endpoints Gemini
-├── index.html              # Punto de entrada HTML (metadatos SEO)
-├── vite.config.ts          # Configuración de Vite (React, Tailwind, alias @)
-├── tsconfig.json
-├── package.json
-├── .env.example            # Variables de entorno requeridas
-└── src/
-    ├── App.tsx             # Layout, navegación y secciones de la página
-    ├── main.tsx
-    ├── index.css
-    ├── components/
-    │   ├── AvatarMediatorWorkspace.tsx   # Espacio de trabajo del avatar mediador
-    │   ├── SignAvatarCanvas.tsx          # Canvas 3D del avatar (Three.js)
-    │   ├── SignPictogramStrip.tsx        # Tira de pictogramas de apoyo
-    │   ├── LiveTranslationStudio.tsx     # Estudio de traducción de voz en vivo
-    │   ├── ResourcesBar.tsx              # Barra de recursos externos
-    │   └── FaqSection.tsx                # Preguntas frecuentes
-    ├── three/              # Utilidades y escena 3D
-    ├── data/               # Datos estáticos (recursos, FAQ, glosas…)
-    ├── utils/              # Helpers compartidos
-    └── assets/images/      # Imágenes de la interfaz
+```text
+├── public/                 # Iconos PWA, manifest assets y robots.txt
+├── src/
+│   ├── components/         # Shell, QrShareCard, GpsCapture, Mascot, PWAInstallButton
+│   ├── hooks/              # Hook de instalación PWA y estado de conexión
+│   ├── pages/              # Vistas de reporte, protocolos, Mi Club, seguimiento y legal
+│   ├── api.js              # Cliente HTTP tipado para /api/*
+│   ├── App.tsx             # Enrutador principal
+│   ├── AppContext.jsx      # Estado global del perfil/rol activo
+│   └── index.css           # Estilos responsivos e impresión (@media print)
+├── server.ts               # Servidor Express + API REST + servido SPA
+├── vite.config.ts          # Configuración Vite, Tailwind y VitePWA
+└── index.html              # Metadatos SEO, OpenGraph, JSON-LD y fuentes
 ```
 
-## Requisitos
+## Endpoints principales de la API
 
-- **Node.js** ≥ 20 (o [Bun](https://bun.sh), ya que el repo incluye `bun.lock`)
-- Una **clave de API de Google Gemini** ([Google AI Studio](https://aistudio.google.com/))
+- `GET /api/health` — Estado del servicio.
+- `GET /api/incidentes` · `POST /api/incidentes` — Listado y creación de reportes.
+- `GET /api/incidentes/:id` · `PATCH /api/incidentes/:id` — Detalle, testigos y actualización de estado/resolución.
+- `GET /api/seguimiento/:codigo` — Consulta pública segura del estado de un expediente.
+- `POST /api/incidentes/:id/testigos` · `GET /api/testigos/:id` · `POST /api/testigos/:id/declaracion` — Gestión privada de testigos.
+- `GET /api/club` · `PATCH /api/club` — Resumen y configuración del club o centro.
+- `POST /api/evaluaciones` · `GET /api/evaluaciones/ultima` — Termómetro de Inclusión.
+- `GET /api/capsulas` · `POST /api/capsulas/completar` — Registro de cápsulas formativas.
+- `GET /api/pactos` · `POST /api/pactos` — Firmas del Pacto de Convivencia de Grada.
+- `GET /api/observatorio` — Métricas agregadas y anónimas por zona y categoría.
 
-## Puesta en marcha
+---
 
-1. **Clonar el repositorio**
+## Nota legal
 
-   ```bash
-   git clone https://github.com/inigo9937-hash/Signovoz.git
-   cd Signovoz
-   ```
-
-2. **Instalar dependencias**
-
-   ```bash
-   bun install
-   # o bien
-   npm install
-   ```
-
-3. **Configurar variables de entorno**
-
-   Copia el archivo de ejemplo y rellena tus valores:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   | Variable         | Descripción                                                        |
-   | ---------------- | ------------------------------------------------------------------ |
-   | `GEMINI_API_KEY` | Clave de API de Gemini. **Obligatoria** para todos los endpoints de IA. |
-   | `APP_URL`        | URL pública de la aplicación (usada para enlaces autorreferenciales). |
-   | `PORT`           | Puerto del servidor (opcional, por defecto `3000`).                 |
-
-4. **Ejecutar en desarrollo**
-
-   ```bash
-   bun run dev
-   # o bien
-   npm run dev
-   ```
-
-   Abre `http://localhost:3000` (o el puerto configurado en `PORT`).
-
-## Scripts disponibles
-
-| Script            | Comando             | Descripción                                        |
-| ----------------- | ------------------- | -------------------------------------------------- |
-| `dev`             | `tsx server.ts`     | Arranca el servidor con Vite en modo middleware.   |
-| `build`           | `vite build`        | Compila el frontend a `dist/`.                     |
-| `start`           | `node server.ts`    | Arranca el servidor (entorno de producción).       |
-| `preview`         | `vite preview`      | Previsualiza el build de Vite.                     |
-| `lint`            | `tsc --noEmit`      | Comprobación de tipos sin generar salida.          |
-| `clean`           | `rm -rf dist …`     | Elimina artefactos de build.                       |
-
-Para producción:
-
-```bash
-npm run build
-NODE_ENV=production npm run start
-```
-
-## API
-
-### REST
-
-| Método | Ruta                          | Descripción                                                                 |
-| ------ | ----------------------------- | --------------------------------------------------------------------------- |
-| `GET`  | `/api/health`                 | Estado del servidor e indicación de si `GEMINI_API_KEY` está configurada.   |
-| `GET`  | `/api/voices`                 | Lista de voces preestablecidas disponibles para TTS.                        |
-| `POST` | `/api/mediator/to-signs`      | Convierte texto (ES/EN) en secuencia de glosas para el avatar en LSE/BSL/ASL. |
-| `POST` | `/api/mediator/recognize-sign`| Analiza una imagen de la cámara e intenta identificar el signo realizado.   |
-| `POST` | `/api/mediator/tts`           | Sintetiza voz a partir de texto con una de las voces permitidas.            |
-
-**Ejemplo — texto a signos:**
-
-```bash
-curl -X POST http://localhost:3000/api/mediator/to-signs \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Hola, ¿dónde está la estación?", "sourceLang": "es", "signSystem": "LSE"}'
-```
-
-Respuesta (estructura simplificada):
-
-```json
-{
-  "targetText": "Hola, ¿dónde estación?",
-  "grammarNote": "En LSE la partícula interrogativa DOÑDE va al final…",
-  "glossSequence": [
-    { "gloss": "HOLA", "displayLabel": "Hola", "meaning": "Saludo", "expression": "warm", "isFingerspelled": false }
-  ]
-}
-```
-
-**Parámetros comunes de sign system:** `signSystem` acepta `"LSE" | "BSL" | "ASL"`; `sourceLang`/`targetSpokenLang` aceptan `"es" | "en"`.
-
-### WebSocket
-
-| Ruta                    | Descripción                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| `/api/live-translate`   | Traducción de voz en tiempo real. Query params: `targetLanguageCode`, `voiceName`, `echoTargetLanguage`. |
-
-**Mensajes del cliente → servidor:**
-
-```json
-{ "audio": "<base64 PCM 16 kHz>" }
-```
-
-**Mensajes del servidor → cliente:**
-
-| Tipo                 | Contenido                                   |
-| -------------------- | ------------------------------------------- |
-| `ready`              | Sesión establecida (idioma y modo de voz).  |
-| `inputTranscript`    | Transcripción del audio de entrada.         |
-| `outputTranscript`   | Transcripción del audio traducido.          |
-| `audio`              | Fragmento de audio traducido (base64).       |
-| `interrupted`        | La generación fue interrumpida.             |
-| `turnComplete`       | Turno de conversación completado.           |
-| `error` / `closed`   | Error o cierre de sesión.                   |
-
-## Sistemas de signos soportados
-
-| Código | Lengua                                   | Idioma oral asociado |
-| ------ | ---------------------------------------- | -------------------- |
-| `LSE`  | Lengua de Signos Española (España)       | Español              |
-| `BSL`  | British Sign Language (Reino Unido)      | Inglés               |
-| `ASL`  | American Sign Language (Estados Unidos)  | Inglés               |
-
-El prompt del servidor favorece un vocabulario de glosas conocidas (saludos, cortesía, necesidades básicas, dirección…) y recurre al deletreo dactilológico para el resto de palabras.
-
-## Accesibilidad y enlaces relacionados
-
-- [SVIsual](https://www.svisual.org/) — Interpretación en lengua de signos gratuita 24h.
-- [DILSE — Fundación CNSE](https://fundacioncnse-dilse.org/) — Divulgación e inclusión de la Lengua de Signos Española.
-
-Los enlaces externos son informativos y no implican afiliación oficial.
-
-## Estado del proyecto
-
-Fase **experimental**. Áreas conocidas en evolución:
-
-- Cobertura limitada de vocabulario fuera del conjunto de glosas conocidas.
-- El reconocimiento por cámara trabaja sobre capturas estáticas (sin análisis de movimiento) y declara su confianza cuando la imagen es ambigua.
-- La calidad de la traducción depende de la latencia y disponibilidad de la API de Gemini.
-
-## Licencia
-
-Sin licencia definida todavía. Todos los derechos reservados por defecto mientras no se añada un archivo `LICENSE`.
+El contenido normativo incluido en la aplicación tiene carácter orientativo y no sustituye la revisión ni validación por asesoría jurídica especializada en protección de menores y derecho deportivo.
